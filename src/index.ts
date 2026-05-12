@@ -28,7 +28,7 @@ app.use(helmet());
 app.use(corsMiddleware);
 app.use(cookieParser());
 app.use(express.json());
-const httpPort = process.env.HTTPS_PORT ?? '3000';
+const httpPort = 4000;
 
 const storage = new MinioStorage(minioClient, BUCKET, THUMBNAIL_BUCKET, VIDEO_BUCKET);
 const fileRepo = new PostgresFileRepository(pgPool);

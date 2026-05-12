@@ -1,7 +1,6 @@
-version: '3'
 services:
   node:
-    image: dam:latest
+    image: vishalmindfiresolutions/dam:1
     restart: unless-stopped
     container_name: nodejs-dam-app-container
     env_file:
@@ -17,30 +16,24 @@ services:
         condition: service_healthy
     networks:
       - backend
-  nginx:
-    image: nginx-dam:latest
+  react:
+    image: vishalmindfiresolutions/dam.react:1
     container_name: nginx-with-react
     ports:
       - '443:443'
-      - '80:80'
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf
-      - ./certificates:/etc/nginx/certs
+      - '1573:80'
     depends_on:
       - node
     networks:
-      - app-network
+      - backend
   nodeworkerapp:
-    image: worker:latest
+    image: vishalmindfiresolutions/dam.worker:1
     restart: unless-stopped
-    container_name: nodejs-worker-app-container
     deploy:
       mode: replicated
       replicas: 3
     env_file:
       - .env.docker
-    ports:
-      - '${HTTPS_PORT}:4000'
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -65,7 +58,7 @@ services:
       - ./dataset:/docker-entrypoint-initdb.d
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - app-network
+      - backend
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${DB_USER} -d ${DB_NAME}']
       interval: 5s
@@ -149,3 +142,4 @@ networks:
 
 volumes:
   minio_data:
+  postgres_data:

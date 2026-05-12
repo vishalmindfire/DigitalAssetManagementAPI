@@ -1,14 +1,15 @@
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
-COPY package.json ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
 RUN npm run test && npm run build
 
 
-FROM node:22-alpine AS production
+FROM node:24-alpine AS production
 WORKDIR /app
-COPY package*.json ./
+COPY package.json package-lock.json ./
+
 ENV NODE_ENV=production
 RUN npm pkg delete scripts.prepare && npm ci --omit=dev && npm cache clean --force
 COPY --from=builder /app/dist ./dist

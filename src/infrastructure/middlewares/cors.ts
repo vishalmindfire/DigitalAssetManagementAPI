@@ -2,6 +2,8 @@ import cors, { CorsOptions } from 'cors';
 import { RequestHandler } from 'express';
 
 const allowedOrigins = [
+  'https://www.cpfsystem.local',
+  'https://www.cpfsystem.local:443',
   'https://www.cpfsystem.local:5173',
   'https://www.cpfsystem.local:4000',
   'https://localhost:5173',
