@@ -34,7 +34,7 @@ const storage = new MinioStorage(minioClient, BUCKET, THUMBNAIL_BUCKET, VIDEO_BU
 const fileRepo = new PostgresFileRepository(pgPool);
 const fileTagRepo = new PostgresFileTagsRepository(pgPool);
 const uploadFile = new UploadFileUseCase(fileRepo, fileTagRepo, storage);
-const filterFile = new FilterFileUseCase(fileRepo, fileTagRepo);
+const filterFile = new FilterFileUseCase(fileRepo, fileTagRepo, storage);
 
 app.use(morgan('combined'));
 

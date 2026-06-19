@@ -81,7 +81,8 @@ export class PostgresFileTagsRepository implements FileTagRepository {
       const result = await client.query<TagRow>(
         `INSERT INTO tag (word)
             VALUES ($1)
-            ON CONFLICT (word) DO NOTHING
+            ON CONFLICT (word)
+            DO UPDATE SET word = EXCLUDED.word
             RETURNING id, word`,
         [tag]
       );

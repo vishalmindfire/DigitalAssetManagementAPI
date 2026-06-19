@@ -102,6 +102,10 @@ export class File implements fileDetail {
     return this.updatedDate;
   }
 
+  public getUrl() {
+    return this.url;
+  }
+
   markCompleted() {
     this.transition(FileStatus.COMPLETED);
     this.setProgress(100);

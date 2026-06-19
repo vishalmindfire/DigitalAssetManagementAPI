@@ -11,7 +11,8 @@ export interface FileRepository {
       createDate: Date;
     } | null,
     limit: number,
-    role: string
+    role: string,
+    searchValue: string | null
   ): Promise<FilesResponse>;
   save(file: File): Promise<void>;
   updateFileStatus(id: string, status: string): Promise<void>;

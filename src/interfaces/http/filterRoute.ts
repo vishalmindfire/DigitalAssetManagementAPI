@@ -16,6 +16,7 @@ export function createFilterRoute(filterFile: FilterFileUseCase) {
       const role = req.user?.role;
       const fileId = req.query.fileid as string;
       const createDate = req.query.createdate as string;
+      const searchValue = req.query.search as string;
       let cursorInfo = null;
 
       if (!userId || !role) {
@@ -27,7 +28,7 @@ export function createFilterRoute(filterFile: FilterFileUseCase) {
           createDate: new Date(req.query.createdate as string),
         };
       }
-      const files = await filterFile.getFiles(userId, cursorInfo, limit, role);
+      const files = await filterFile.getFiles(userId, cursorInfo, limit, role, searchValue);
 
       res.status(200).json({
         files:
@@ -111,6 +112,7 @@ export function createFilterRoute(filterFile: FilterFileUseCase) {
         progress: file.getProgress(),
         status: file.getStatus(),
         updatedDate: file.getUpdatedDate(),
+        url: file.getUrl(),
       });
     } catch (err) {
       res.status(500).send({ Error: err });

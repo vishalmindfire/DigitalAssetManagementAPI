@@ -5,6 +5,7 @@ const allowedOrigins = [
   'https://www.cpfsystem.local',
   'https://www.cpfsystem.local:443',
   'https://www.cpfsystem.local:5173',
+  'https://www.cpfsystem.local:5174',
   'https://www.cpfsystem.local:4000',
   'https://localhost:5173',
   'http://www.cpfsystem.local:5173',

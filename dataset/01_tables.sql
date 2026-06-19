@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS public.user
 (
-    id uuid NOT NULL PRIMARY KEY default uuidv4(),
+    id uuid NOT NULL PRIMARY KEY default gen_random_uuid(),
     first_name varchar(100)  NOT NULL,
 	last_name varchar(100),
     role varchar(30)  NOT NULL CHECK (role IN ('user', 'admin', 'guest')),
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS public.user
 );
 
 CREATE TABLE IF NOT EXISTS public.file (
-  id            uuid          NOT NULL PRIMARY KEY DEFAULT uuidv4(),
+  id            uuid          NOT NULL PRIMARY KEY DEFAULT gen_random_uuid(),
   top_id		uuid		  NOT NULL REFERENCES file(id) ON DELETE CASCADE,
   user_id		uuid		  NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
   object_key    VARCHAR(1000),

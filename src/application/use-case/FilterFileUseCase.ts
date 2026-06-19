@@ -1,17 +1,24 @@
 import { File, FilesResponse } from '#domain/entities/File.js';
 import { FileTag } from '#domain/entities/FileTag.js';
 import { FileRepository } from '#domain/repositories/fileRepository.js';
+import { FileStorage } from '#domain/repositories/fileStorage.js';
 import { FileTagRepository } from '#domain/repositories/fileTagRepository.js';
 import { FileStatus } from '#domain/value-objects/FileStatus.js';
 
 export class FilterFileUseCase {
   constructor(
     private fileRepo: FileRepository,
-    private fileTagRepo: FileTagRepository
+    private fileTagRepo: FileTagRepository,
+    private storage: FileStorage
   ) {}
 
   async filterById(id: string): Promise<File | null> {
-    return this.fileRepo.findById(id);
+    const file = await this.fileRepo.findById(id);
+    if (file) {
+      const presignedURL = await this.storage.getSignedURL(file.getObjectKey());
+      file.setUrl(presignedURL);
+    }
+    return file;
   }
 
   async filterByTag(tag: string): Promise<File[]> {
@@ -23,8 +30,14 @@ export class FilterFileUseCase {
     return this.fileTagRepo.getTag(tag);
   }
 
-  async getFiles(userid: string, cursorInfo: { fileId: string; createDate: Date } | null, limit: number, role: string): Promise<FilesResponse> {
-    const files = await this.fileRepo.getFiles(userid, cursorInfo, limit, role);
+  async getFiles(
+    userid: string,
+    cursorInfo: { fileId: string; createDate: Date } | null,
+    limit: number,
+    role: string,
+    searchValue: string
+  ): Promise<FilesResponse> {
+    const files = await this.fileRepo.getFiles(userid, cursorInfo, limit, role, searchValue);
     return files;
   }
 

@@ -93,9 +93,28 @@ export class PostgresFileRepository implements FileRepository {
     );
   }
 
-  async getFiles(userid: string, cursor: { fileId: string; createDate: Date } | null, limit: number, role: string): Promise<FilesResponse> {
+  async getFiles(
+    userid: string,
+    cursor: { fileId: string; createDate: Date } | null,
+    limit: number,
+    role: string,
+    searchValue: string | null
+  ): Promise<FilesResponse> {
     const values: unknown[] = [];
-    let condition = 'WHERE 1=1';
+    let select = `SELECT   f.id 
+                            ,f.top_id 
+                            ,f.ext
+                            ,f.mime_type
+                            ,f.bucket
+                            ,f.object_key
+                            ,f.size
+                            ,f.user_id
+                            ,f.progress
+                            ,f.status
+                            ,f.created_at
+                            ,f.updated_at`;
+    let fromwithjoins = 'FROM  file f ';
+    let condition = 'WHERE 1=1 ';
     if (role !== 'admin') {
       condition += `
         AND user_id = $1
@@ -117,15 +136,24 @@ export class PostgresFileRepository implements FileRepository {
         )
       `;
     }
+    if (searchValue) {
+      const p = values.length + 1;
+      fromwithjoins += ` INNER JOIN ref_file_tag rft
+                                    ON f.id = rft.file_id
+                        INNER JOIN  tag t
+                                    ON t.id = rft.tag_id`;
+      condition += ` AND t.word ILIKE $${String(p)}`;
+      select += ',t.word';
+      values.push(`%${searchValue}%`);
+    }
 
     values.push(limit + 1);
-    const query = 'SELECT * FROM file';
     const filter = 'ORDER BY created_at DESC';
-    const result = await this.pool.query<FileRow>(`${query} ${condition} ${filter} LIMIT $${String(values.length)}`, values);
+    const query = `${select} ${fromwithjoins} ${condition} ${filter}  LIMIT $${String(values.length)}`;
 
+    const result = await this.pool.query<FileRow>(query, values);
     if (result.rows.length === 0) return { files: null, nextCursor: null };
     const hasMore = result.rows.length > limit;
-
     const files = hasMore ? result.rows.slice(0, limit) : result.rows;
 
     const nextCursor = hasMore

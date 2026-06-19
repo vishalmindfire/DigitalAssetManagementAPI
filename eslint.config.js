@@ -10,7 +10,6 @@ export default tseslint.config(
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
-  tseslint.configs.recommendedTypeChecked,
   {
     rules: {
       'no-console': ['error'],
@@ -25,6 +24,6 @@ export default tseslint.config(
   },
   {
     files: ['**/*.test.ts', '**/*.spec.ts'],
-    plugins: { jest: pluginJest },
+    ...pluginJest.configs['flat/recommended'],
   }
 );
