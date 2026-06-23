@@ -21,11 +21,13 @@ import { PostgresFileTagsRepository } from '#infrastructure/persistence/Postgres
 import { PostgresUserRepository } from '#infrastructure/persistence/PostgresUserRepository.js';
 import { FilterFileUseCase } from '#application/use-case/FilterFileUseCase.js';
 import { corsMiddleware } from '#infrastructure/middlewares/cors.js';
+import { authLimiter, globalLimiter, uploadLimiter } from '#infrastructure/middlewares/rateLimiter.js';
 
 const app = express();
 app.set('trust proxy', true);
 app.use(helmet());
 app.use(corsMiddleware);
+app.use(globalLimiter);
 app.use(cookieParser());
 app.use(express.json());
 const httpPort = 4000;
@@ -44,8 +46,9 @@ app.get('/', (req: Request, res: Response) => {
   });
 });
 
-app.use('/upload', createUploadRoute(uploadFile));
+app.use('/upload', uploadLimiter, createUploadRoute(uploadFile));
 app.use('/files', createFilterRoute(filterFile));
+app.use('/users/login', authLimiter);
 app.use('/users', createUserRoute(new PostgresUserRepository(pgPool)));
 const errorHandler: ErrorRequestHandler = (err: Error, _req, res, _next: NextFunction) => {
   const message = err instanceof Error ? err.message : 'Internal server error';
