@@ -5,6 +5,7 @@ import { FileRepository } from '#domain/repositories/fileRepository.js';
 import { FileExtension } from '#domain/value-objects/FileExtension.js';
 import { FileId } from '#domain/value-objects/FileId.js';
 import { FileStatus } from '#domain/value-objects/FileStatus.js';
+import { logger } from '#infrastructure/logging/winstonLogger.js';
 
 interface FileRow {
   bucket: string;
@@ -30,7 +31,7 @@ export class PostgresFileRepository implements FileRepository {
     if (result.rows.length === 0) return null;
 
     const row = result.rows[0];
-
+    logger.info(JSON.stringify(row));
     return new File(
       new FileId(row.id),
       new FileId(row.top_id),

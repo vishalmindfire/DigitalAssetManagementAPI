@@ -37,7 +37,7 @@ export class UploadFileUseCase {
     );
     await this.fileRepo.save(file);
     const tags = file.generateFileTags();
-    const presignedURL = await this.storage.getSignedURL(fileName);
+    const presignedURL = await this.storage.getPutSignedURL(fileName);
     await Promise.all(
       tags.map(async (tag: string) => {
         await this.fileTagRepo.saveTag(tag, file.getId());

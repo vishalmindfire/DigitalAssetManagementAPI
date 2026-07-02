@@ -42,10 +42,21 @@ export class MinioStorage implements FileStorage {
     return this.videoBucket;
   }
 
-  async getSignedURL(objectKey: string): Promise<string> {
+  async getGetSignedURL(objectKey: string): Promise<string> {
+    try {
+      const url = await this.client.presignedGetObject(this.getFilesBucket(), objectKey, 86400);
+      logger.info(`[MinIO] presigned GET URL generated for ${this.getFilesBucket()} ${objectKey}`);
+      return url;
+    } catch (err) {
+      logger.error(`[MinIO URL ERROR] ${objectKey}: ${err instanceof Error ? err.message : 'unexpected error'}`);
+      throw err;
+    }
+  }
+
+  async getPutSignedURL(objectKey: string): Promise<string> {
     try {
       const url = await this.client.presignedPutObject(this.getFilesBucket(), objectKey, 86400);
-      logger.info(`[MinIO] presigned URL generated for ${objectKey}`);
+      logger.info(`[MinIO] presigned PUT URL generated for ${this.getFilesBucket()} ${objectKey}`);
       return url;
     } catch (err) {
       logger.error(`[MinIO URL ERROR] ${objectKey}: ${err instanceof Error ? err.message : 'unexpected error'}`);

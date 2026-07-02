@@ -15,7 +15,7 @@ export class FilterFileUseCase {
   async filterById(id: string): Promise<File | null> {
     const file = await this.fileRepo.findById(id);
     if (file) {
-      const presignedURL = await this.storage.getSignedURL(file.getObjectKey());
+      const presignedURL = await this.storage.getGetSignedURL(file.getObjectKey());
       file.setUrl(presignedURL);
     }
     return file;
